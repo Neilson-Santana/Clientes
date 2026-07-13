@@ -1,3 +1,5 @@
+import { createMessagePresenter } from './ui.js';
+
 const apiBase = '/clientes';
 const searchInput = document.getElementById('searchInput');
 const searchButton = document.getElementById('searchButton');
@@ -8,15 +10,10 @@ const clienteForm = document.getElementById('clienteForm');
 const clearButton = document.getElementById('clearButton');
 const logoutButton = document.getElementById('logoutButton');
 
+const showMessage = createMessagePresenter(message);
+
 function getToken() {
   return localStorage.getItem('jwtToken');
-}
-
-function showMessage(text) {
-  message.textContent = text;
-  setTimeout(() => {
-    message.textContent = '';
-  }, 3000);
 }
 
 function getAuthHeaders() {

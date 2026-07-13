@@ -1,5 +1,13 @@
 // Importar as funções do Model
 const ClienteModel = require('../models/clientesModel');
+const {
+  parseIntegerParam,
+  pickRequiredFields,
+  sendInternalServerError,
+  sendResourceNotFound
+} = require('../utils/controllerUtils');
+
+const CLIENTE_FIELDS = ['nome', 'email', 'telefone', 'cpf'];
 
 // ============================================================
 // FUNÇÃO: listarTodos (ASSÍNCRONA)
@@ -10,10 +18,7 @@ async function listarTodos(req, res) {
     const clientes = await ClienteModel.listarTodos();
     res.status(200).json(clientes);
   } catch (erro) {
-    res.status(500).json({ 
-      mensagem: 'Erro ao listar clientes', 
-      erro: erro.message 
-    });
+    sendInternalServerError(res, 'Erro ao listar clientes', erro);
   }
 }
 
@@ -23,9 +28,9 @@ async function listarTodos(req, res) {
 // ============================================================
 async function buscarPorId(req, res) {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseIntegerParam(req.params.id);
     
-    if (isNaN(id)) {
+    if (id === null) {
       return res.status(400).json({ mensagem: 'ID inválido' });
     }
     
@@ -34,13 +39,10 @@ async function buscarPorId(req, res) {
     if (cliente) {
       res.status(200).json(cliente);
     } else {
-      res.status(404).json({ mensagem: `Cliente ${id} não encontrado` });
+      sendResourceNotFound(res, 'Cliente', id);
     }
   } catch (erro) {
-    res.status(500).json({ 
-      mensagem: 'Erro ao buscar cliente',
-      erro: erro.message 
-    });
+    sendInternalServerError(res, 'Erro ao buscar cliente', erro);
   }
 }
 
@@ -50,28 +52,19 @@ async function buscarPorId(req, res) {
 // ============================================================
 async function criar(req, res) {
   try {
-    const { nome, email, telefone, cpf } = req.body;
+    const clienteData = pickRequiredFields(req.body, CLIENTE_FIELDS);
     
-    // Validações
-    if (!nome || !email || !telefone || !cpf) {
+    if (!clienteData) {
       return res.status(400).json({ 
         mensagem: 'Todos os campos são obrigatórios' 
       });
     }
     
-    const novoCliente = await ClienteModel.criar({ 
-      nome, 
-      email, 
-      telefone, 
-      cpf 
-    });
+    const novoCliente = await ClienteModel.criar(clienteData);
     
     res.status(201).json(novoCliente);
   } catch (erro) {
-    res.status(500).json({ 
-      mensagem: 'Erro ao criar cliente',
-      erro: erro.message 
-    });
+    sendInternalServerError(res, 'Erro ao criar cliente', erro);
   }
 }
 
@@ -81,36 +74,28 @@ async function criar(req, res) {
 // ============================================================
 async function atualizar(req, res) {
   try {
-    const id = parseInt(req.params.id);
-    const { nome, email, telefone, cpf } = req.body;
+    const id = parseIntegerParam(req.params.id);
+    const clienteData = pickRequiredFields(req.body, CLIENTE_FIELDS);
     
-    if (isNaN(id)) {
+    if (id === null) {
       return res.status(400).json({ mensagem: 'ID inválido' });
     }
     
-    if (!nome || !email || !telefone || !cpf) {
+    if (!clienteData) {
       return res.status(400).json({ 
         mensagem: 'Todos os campos são obrigatórios' 
       });
     }
     
-    const clienteAtualizado = await ClienteModel.atualizar(id, { 
-      nome, 
-      email, 
-      telefone, 
-      cpf 
-    });
+    const clienteAtualizado = await ClienteModel.atualizar(id, clienteData);
     
     if (clienteAtualizado) {
       res.status(200).json(clienteAtualizado);
     } else {
-      res.status(404).json({ mensagem: `Cliente ${id} não encontrado` });
+      sendResourceNotFound(res, 'Cliente', id);
     }
   } catch (erro) {
-    res.status(500).json({ 
-      mensagem: 'Erro ao atualizar cliente',
-      erro: erro.message 
-    });
+    sendInternalServerError(res, 'Erro ao atualizar cliente', erro);
   }
 }
 
@@ -120,9 +105,9 @@ async function atualizar(req, res) {
 // ============================================================
 async function deletar(req, res) {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseIntegerParam(req.params.id);
     
-    if (isNaN(id)) {
+    if (id === null) {
       return res.status(400).json({ mensagem: 'ID inválido' });
     }
     
@@ -131,13 +116,10 @@ async function deletar(req, res) {
     if (deletado) {
       res.status(200).json({ mensagem: `Cliente ${id} removido com sucesso` });
     } else {
-      res.status(404).json({ mensagem: `Cliente ${id} não encontrado` });
+      sendResourceNotFound(res, 'Cliente', id);
     }
   } catch (erro) {
-    res.status(500).json({ 
-      mensagem: 'Erro ao deletar cliente',
-      erro: erro.message 
-    });
+    sendInternalServerError(res, 'Erro ao deletar cliente', erro);
   }
 }
 
@@ -151,10 +133,7 @@ async function buscarPorNome(req, res) {
     const clientes = await ClienteModel.buscarPorNome(nome);
     res.status(200).json(clientes);
   } catch (erro) {
-    res.status(500).json({ 
-      mensagem: 'Erro ao buscar clientes por nome',
-      erro: erro.message 
-    });
+    sendInternalServerError(res, 'Erro ao buscar clientes por nome', erro);
   }
 }
 

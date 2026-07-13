@@ -1,12 +1,9 @@
+import { createMessagePresenter } from './ui.js';
+
 const loginForm = document.getElementById('loginForm');
 const message = document.getElementById('message');
 
-function showMessage(text) {
-  message.textContent = text;
-  setTimeout(() => {
-    message.textContent = '';
-  }, 3000);
-}
+const showMessage = createMessagePresenter(message);
 
 async function handleLogin(event) {
   event.preventDefault();
