@@ -12,6 +12,15 @@ function getToken() {
   return localStorage.getItem('jwtToken');
 }
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function showMessage(text) {
   message.textContent = text;
   setTimeout(() => {
@@ -72,14 +81,14 @@ function renderTable(clientes) {
     const tr = document.createElement('tr');
 
     tr.innerHTML = `
-      <td>${cliente.id}</td>
-      <td>${cliente.nome}</td>
-      <td>${cliente.email}</td>
-      <td>${cliente.telefone}</td>
-      <td>${cliente.cpf}</td>
+      <td>${escapeHtml(cliente.id)}</td>
+      <td>${escapeHtml(cliente.nome)}</td>
+      <td>${escapeHtml(cliente.email)}</td>
+      <td>${escapeHtml(cliente.telefone)}</td>
+      <td>${escapeHtml(cliente.cpf)}</td>
       <td>
-        <button class="edit-button" data-id="${cliente.id}">Editar</button>
-        <button class="delete-button" data-id="${cliente.id}">Excluir</button>
+        <button class="edit-button" data-id="${escapeHtml(cliente.id)}">Editar</button>
+        <button class="delete-button" data-id="${escapeHtml(cliente.id)}">Excluir</button>
       </td>
     `;
 
