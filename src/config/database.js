@@ -38,6 +38,12 @@ pool.connect((erro, client, release) => {
   }
 });
 
+// Sem este listener, um erro em um cliente ocioso do pool derruba o processo
+// silenciosamente. Aqui o erro é registrado e propagado de forma controlada.
+pool.on('error', (erro) => {
+  console.error('❌ Erro inesperado em cliente ocioso do PostgreSQL:', erro.message);
+});
+
 // ============================================================
 // CRIAR TABELA AUTOMATICAMENTE
 // ============================================================
@@ -64,10 +70,14 @@ const criarTabela = async () => {
     console.log('✅ Tabela clientes verificada/criada e colunas sincronizadas');
   } catch (erro) {
     console.error('❌ Erro ao criar tabela:', erro.message);
+    // Propaga o erro para que a falha não seja engolida silenciosamente.
+    throw erro;
   }
 };
 
-criarTabela();
+criarTabela().catch((erro) => {
+  console.error('❌ Falha crítica ao inicializar o esquema do banco:', erro.message);
+});
 
 // ============================================================
 // EXPORTAR O POOL
