@@ -9,8 +9,13 @@ function verificarToken(req, res, next) {
 
   const token = authHeader.split(' ')[1];
 
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    console.error('JWT_SECRET não está configurado');
+    return res.status(500).json({ mensagem: 'Erro de configuração do servidor' });
+  }
+
   try {
-    const secret = process.env.JWT_SECRET || 'secret_jwt_default';
     const payload = jwt.verify(token, secret);
     req.user = payload;
     next();
