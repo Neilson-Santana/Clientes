@@ -54,9 +54,13 @@ async function fetchJson(url, options = {}) {
 }
 
 async function loadClientes() {
-  const clientes = await fetchJson(apiBase, { headers: getAuthHeaders() });
-  if (clientes) {
-    renderTable(clientes);
+  try {
+    const clientes = await fetchJson(apiBase, { headers: getAuthHeaders() });
+    if (clientes) {
+      renderTable(clientes);
+    }
+  } catch (error) {
+    showMessage(error.message || 'Erro ao carregar clientes.');
   }
 }
 
@@ -106,11 +110,15 @@ async function handleSearch() {
     return;
   }
 
-  const clientes = await fetchJson(`${apiBase}/buscar/nome/${encodeURIComponent(term)}`, {
-    headers: getAuthHeaders()
-  });
-  if (clientes) {
-    renderTable(clientes);
+  try {
+    const clientes = await fetchJson(`${apiBase}/buscar/nome/${encodeURIComponent(term)}`, {
+      headers: getAuthHeaders()
+    });
+    if (clientes) {
+      renderTable(clientes);
+    }
+  } catch (error) {
+    showMessage(error.message || 'Erro ao buscar clientes.');
   }
 }
 
@@ -160,12 +168,16 @@ async function handleTableClick(event) {
 }
 
 async function loadCliente(id) {
-  const cliente = await fetchJson(`${apiBase}/${id}`, {
-    headers: getAuthHeaders()
-  });
-  const clienteData = Array.isArray(cliente) ? cliente[0] : cliente;
-  if (clienteData) {
-    fillForm(clienteData);
+  try {
+    const cliente = await fetchJson(`${apiBase}/${id}`, {
+      headers: getAuthHeaders()
+    });
+    const clienteData = Array.isArray(cliente) ? cliente[0] : cliente;
+    if (clienteData) {
+      fillForm(clienteData);
+    }
+  } catch (error) {
+    showMessage(error.message || 'Erro ao carregar cliente.');
   }
 }
 

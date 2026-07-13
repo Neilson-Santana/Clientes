@@ -16,8 +16,12 @@ const clientesRoutes = require('./src/routes/clientesRoutes');
 app.use('/clientes', verificarToken, clientesRoutes);
 app.use('/auth', authRoutes);
 
-app.get('/cadastro', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'cadastro.html'));
+app.get('/cadastro', (req, res, next) => {
+  res.sendFile(path.join(__dirname, 'public', 'cadastro.html'), (erro) => {
+    if (erro) {
+      next(erro);
+    }
+  });
 });
 app.get('/', (req, res) => {
   res.json({ 
@@ -26,6 +30,29 @@ app.get('/', (req, res) => {
     ambiente: process.env.NODE_ENV || 'development',
     banco: 'PostgreSQL'
   });
+});
+
+// Rota não encontrada
+app.use((req, res) => {
+  res.status(404).json({ mensagem: 'Rota não encontrada' });
+});
+
+// Middleware central de tratamento de erros: captura tudo que é encaminhado
+// via next(erro) ou lançado em handlers, evitando que erros sejam engolidos.
+app.use((erro, req, res, next) => {
+  console.error('❌ Erro não tratado na requisição:', erro);
+  if (res.headersSent) {
+    return next(erro);
+  }
+  res.status(erro.status || 500).json({ mensagem: 'Erro interno do servidor' });
+});
+
+// Evita que rejeições/exceções não tratadas derrubem o processo silenciosamente.
+process.on('unhandledRejection', (motivo) => {
+  console.error('❌ Rejeição de promessa não tratada:', motivo);
+});
+process.on('uncaughtException', (erro) => {
+  console.error('❌ Exceção não capturada:', erro);
 });
 
 app.listen(PORT, () => {

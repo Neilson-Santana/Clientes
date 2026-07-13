@@ -10,21 +10,31 @@ const AUTH_PASSWORD = process.env.AUTH_PASSWORD;
 // DESCRIÇÃO: Gera um token JWT para autenticação
 // ============================================================
 function login(req, res) {
-  const { email, password } = req.body;
+  try {
+    const { email, password } = req.body || {};
 
-  if (!email || !password) {
-    return res.status(400).json({ mensagem: 'E-mail e senha são obrigatórios' });
+    if (!email || !password) {
+      return res.status(400).json({ mensagem: 'E-mail e senha são obrigatórios' });
+    }
+
+    if (!AUTH_USER || !AUTH_PASSWORD) {
+      console.error('❌ AUTH_USER/AUTH_PASSWORD não configurados no ambiente');
+      return res.status(500).json({ mensagem: 'Autenticação não configurada no servidor' });
+    }
+
+    if (email !== AUTH_USER || password !== AUTH_PASSWORD) {
+      return res.status(401).json({ mensagem: 'Credenciais inválidas' });
+    }
+
+    const payload = { email };
+    const secret = process.env.JWT_SECRET || 'secret_jwt_default';
+    const token = jwt.sign(payload, secret, { expiresIn: '2h' });
+
+    res.status(200).json({ token });
+  } catch (erro) {
+    console.error('❌ Erro ao gerar token de autenticação:', erro);
+    res.status(500).json({ mensagem: 'Erro ao processar login' });
   }
-
-  if (email !== AUTH_USER || password !== AUTH_PASSWORD) {
-    return res.status(401).json({ mensagem: 'Credenciais inválidas' });
-  }
-
-  const payload = { email };
-  const secret = process.env.JWT_SECRET || 'secret_jwt_default';
-  const token = jwt.sign(payload, secret, { expiresIn: '2h' });
-
-  res.status(200).json({ token });
 }
 
 module.exports = {
